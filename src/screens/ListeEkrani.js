@@ -3,7 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
+  FlatList,
   ActivityIndicator,
   TouchableOpacity,
 } from 'react-native';
@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 const API_URL =
   'https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json';
 
-export default function ListeEkrani() {
+export default function ListeEkrani({ navigation }) {
   const [universiteler, setUniversiteler] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState(null);
@@ -33,7 +33,6 @@ export default function ListeEkrani() {
     });
 
     try {
-      // Adresin sonuna anlık zaman damgası ekleyerek Android önbelleğini devre dışı bırakıyoruz
       const onbelleksizUrl = `${API_URL}?t=${Date.now()}`;
       const cevap = await Promise.race([
         fetch(onbelleksizUrl, {
@@ -69,6 +68,35 @@ export default function ListeEkrani() {
     }
   };
 
+  // Her bir üniversite kartının ekranda nasıl görüneceğini belirleyen fonksiyon
+  const universiteKartiCiz = ({ item }) => (
+    <TouchableOpacity
+      style={styles.kart}
+      activeOpacity={0.7}
+      onPress={() => navigation.navigate('Detay', { universite: item })}
+    >
+      <View style={styles.kartUst}>
+        <Text style={styles.universiteAdi}>{item.name}</Text>
+        <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
+      </View>
+
+      <View style={styles.bilgiSatiri}>
+        <Ionicons name="globe-outline" size={15} color="#1d4ed8" />
+        <Text style={styles.alanAdi}>
+          {item.domains && item.domains[0] ? item.domains[0] : 'Alan adı belirtilmemiş'}
+        </Text>
+      </View>
+
+      {/* state-province alanı doluysa gösterilir, boş (null) ise gizlenir */}
+      {item['state-province'] ? (
+        <View style={styles.bilgiSatiri}>
+          <Ionicons name="location-outline" size={15} color="#64748b" />
+          <Text style={styles.eyalet}>{item['state-province']}</Text>
+        </View>
+      ) : null}
+    </TouchableOpacity>
+  );
+
   if (yukleniyor) {
     return (
       <View style={styles.merkezKapsayici}>
@@ -95,24 +123,28 @@ export default function ListeEkrani() {
 
   return (
     <View style={styles.kapsayici}>
-      <Text style={styles.bilgi}>
-        Toplam {universiteler.length} Almanya üniversitesi çekildi.
+      <Text style={styles.ustBilgi}>
+        Almanya Genelinde {universiteler.length} Üniversite
       </Text>
 
-      <ScrollView>
-        {universiteler.slice(0, 15).map((uni, index) => (
-          <View key={index} style={styles.satir}>
-            <Text style={styles.ad}>{uni.name}</Text>
-            <Text style={styles.alanAdi}>{uni.domains[0]}</Text>
-          </View>
-        ))}
-      </ScrollView>
+      <FlatList
+        data={universiteler}
+        keyExtractor={(item, index) => `${item.name}-${index}`}
+        renderItem={universiteKartiCiz}
+        contentContainerStyle={styles.listeIcerik}
+        showsVerticalScrollIndicator={false}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  kapsayici: { flex: 1, padding: 16, backgroundColor: '#f8fafc' },
+  kapsayici: {
+    flex: 1,
+    backgroundColor: '#f1f5f9',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
   merkezKapsayici: {
     flex: 1,
     justifyContent: 'center',
@@ -150,15 +182,51 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
   },
-  bilgi: { fontSize: 15, fontWeight: 'bold', marginBottom: 12, color: '#1d4ed8' },
-  satir: {
+  ustBilgi: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#475569',
+    marginBottom: 10,
+  },
+  listeIcerik: {
+    paddingBottom: 20,
+  },
+  kart: {
     backgroundColor: '#ffffff',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 8,
+    padding: 14,
+    borderRadius: 10,
+    marginBottom: 10,
     borderWidth: 1,
     borderColor: '#e2e8f0',
+    elevation: 1,
   },
-  ad: { fontSize: 15, fontWeight: '600', color: '#0f172a' },
-  alanAdi: { fontSize: 13, color: '#64748b', marginTop: 4 },
+  kartUst: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  universiteAdi: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#0f172a',
+    marginRight: 8,
+  },
+  bilgiSatiri: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  alanAdi: {
+    fontSize: 13,
+    color: '#1d4ed8',
+    marginLeft: 6,
+    fontWeight: '500',
+  },
+  eyalet: {
+    fontSize: 13,
+    color: '#64748b',
+    marginLeft: 6,
+  },
 });
