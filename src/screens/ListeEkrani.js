@@ -6,6 +6,7 @@ import {
   FlatList,
   ActivityIndicator,
   TouchableOpacity,
+  TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -14,6 +15,7 @@ const API_URL =
 
 export default function ListeEkrani({ navigation }) {
   const [universiteler, setUniversiteler] = useState([]);
+  const [aramaMetni, setAramaMetni] = useState('');
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState(null);
 
@@ -68,7 +70,19 @@ export default function ListeEkrani({ navigation }) {
     }
   };
 
-  // Her bir üniversite kartının ekranda nasıl görüneceğini belirleyen fonksiyon
+  // Arama kutusuna yazılan metne göre büyük/küçük harf duyarsız süzme işlemi
+  const filtrelenmisUniversiteler = universiteler.filter((uni) => {
+    const aranan = aramaMetni.trim().toLowerCase();
+    if (!aranan) return true;
+
+    const adEslesiyor = uni.name.toLowerCase().includes(aranan);
+    const eyaletEslesiyor = uni['state-province']
+      ? uni['state-province'].toLowerCase().includes(aranan)
+      : false;
+
+    return adEslesiyor || eyaletEslesiyor;
+  });
+
   const universiteKartiCiz = ({ item }) => (
     <TouchableOpacity
       style={styles.kart}
@@ -83,11 +97,12 @@ export default function ListeEkrani({ navigation }) {
       <View style={styles.bilgiSatiri}>
         <Ionicons name="globe-outline" size={15} color="#1d4ed8" />
         <Text style={styles.alanAdi}>
-          {item.domains && item.domains[0] ? item.domains[0] : 'Alan adı belirtilmemiş'}
+          {item.domains && item.domains[0]
+            ? item.domains[0]
+            : 'Alan adı belirtilmemiş'}
         </Text>
       </View>
 
-      {/* state-province alanı doluysa gösterilir, boş (null) ise gizlenir */}
       {item['state-province'] ? (
         <View style={styles.bilgiSatiri}>
           <Ionicons name="location-outline" size={15} color="#64748b" />
@@ -123,12 +138,26 @@ export default function ListeEkrani({ navigation }) {
 
   return (
     <View style={styles.kapsayici}>
+      {/* Üst Arama Kutusu */}
+      <View style={styles.aramaKapsayici}>
+        <Ionicons name="search-outline" size={20} color="#64748b" />
+        <TextInput
+          style={styles.aramaInput}
+          placeholder="Üniversite veya eyalet ara..."
+          placeholderTextColor="#94a3b8"
+          value={aramaMetni}
+          onChangeText={setAramaMetni}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+      </View>
+
       <Text style={styles.ustBilgi}>
-        Almanya Genelinde {universiteler.length} Üniversite
+        {filtrelenmisUniversiteler.length} üniversite listeleniyor
       </Text>
 
       <FlatList
-        data={universiteler}
+        data={filtrelenmisUniversiteler}
         keyExtractor={(item, index) => `${item.name}-${index}`}
         renderItem={universiteKartiCiz}
         contentContainerStyle={styles.listeIcerik}
@@ -181,6 +210,23 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 15,
     fontWeight: '600',
+  },
+  aramaKapsayici: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 46,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    marginBottom: 10,
+  },
+  aramaInput: {
+    flex: 1,
+    marginLeft: 8,
+    fontSize: 15,
+    color: '#0f172a',
   },
   ustBilgi: {
     fontSize: 14,
