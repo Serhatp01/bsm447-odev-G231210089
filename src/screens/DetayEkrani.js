@@ -1,9 +1,17 @@
-import React from "react";
+import React, {useState, useEffect} from "react";
 import {View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function DetayEkrani ({route}){
     const { universite } = route.params;
+
+    const DEPO_KEY = '@tercih_listesi';
+    const [kayitliMi, setKayitliMi] = useState(false);
+    
+    useEffect(() => {
+        kayitliMiKontrol();
+    }, []);
 
     const siteyiAc = () => {
         if (universite.web_pages && universite.web_pages.length > 0) {
@@ -12,6 +20,37 @@ export default function DetayEkrani ({route}){
             Alert.alert('Uyarı', 'Üniversite web sitesi bulunamadı.');
         }
     }
+
+    const kayitliMiKontrol = async () => {
+        try {
+            const kayitliVeri = await AsyncStorage.getItem(DEPO_KEY);
+            const liste = kayitliVeri ? JSON.parse(kayitliVeri) : [];
+            const varMi = liste.some((item) => item.name === universite.name);
+            setKayitliMi(varMi);
+        } catch (hata) {
+            console.log('Kayıt durumu kontrol edilirken hata oluştu:', hata);
+        }
+    };
+
+    const kaydetVeyaSil = async () => {
+        try {
+            const kayitliVeri = await AsyncStorage.getItem(DEPO_KEY);
+            const mevcutListe = kayitliVeri ? JSON.parse(kayitliVeri) : [];
+            
+            if (kayitliMi) {
+                const guncelListe = mevcutListe.filter((item) => item.name !== universite.name);
+                await AsyncStorage.setItem(DEPO_KEY, JSON.stringify(guncelListe));
+                setKayitliMi(false);
+            } else {
+                const guncelListe = [...mevcutListe, universite];
+                await AsyncStorage.setItem(DEPO_KEY, JSON.stringify(guncelListe));
+                setKayitliMi(true);
+            }
+        } catch (hata) {
+            Alert.alert('Hata', 'İşlem sırasında hata oluştu.');
+        }
+    };
+
     return(
         <ScrollView contentContainerStyle={styles.kapsayici}>
             <View style = {styles.kart}>
@@ -32,10 +71,45 @@ export default function DetayEkrani ({route}){
                 </Text>
             </View>
 
-            <TouchableOpacity style={styles.buton} onPress={siteyiAc}>
-                <Ionicons name="open-outline" size={20} color="#ffffff" />
-                <Text style={styles.butonYazisi}>Web Sitesini Aç</Text>
-            </TouchableOpacity>
+            <View style={styles.butonGrubu}>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={[
+            styles.buton,
+            kayitliMi ? styles.cikarButon : styles.kaydetButon,
+          ]}
+          onPress={kaydetVeyaSil}
+        >
+          <Ionicons
+            name={kayitliMi ? 'checkmark-circle' : 'bookmark-outline'}
+            size={20}
+            color={kayitliMi ? '#dc2626' : '#ffffff'}
+            style={styles.butonIkon}
+          />
+          <Text
+            style={[
+              styles.butonYazi,
+              kayitliMi ? styles.cikarButonYazi : styles.kaydetButonYazi,
+            ]}
+          >
+            {kayitliMi ? 'Tercih listemde (Çıkar)' : 'Tercih listeme kaydet'}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={[styles.buton, styles.webButon]}
+          onPress={siteyiAc}
+        >
+          <Ionicons
+            name="globe-outline"
+            size={20}
+            color="#1d4ed8"
+            style={styles.butonIkon}
+          />
+          <Text style={styles.webButonYazi}>Web sitesini aç</Text>
+        </TouchableOpacity>
+      </View>
         </ScrollView>
     );
 }
@@ -53,14 +127,53 @@ const styles = StyleSheet.create({
     baslik: {fontSize: 20, fontWeight: 'bold', color: '#0f172a', marginBottom: 14},
     etiket: {fontSize: 12, fontWeight: '600' , color: '#64748b', marginTop: 10},
     deger: {fontSize: 15, color: '#1e293b', marginTop: 2},
+    butonGrubu: 
+    {
+        marginTop: 4,
+        gap: 12,
+    },
     buton: {
         flexDirection: 'row',
-        backgroundColor: '#1d4ed8',
         paddingVertical: 14,
-        borderRadius: 10,
+        paddingHorizontal: 16,
+        borderRadius: 12,
         justifyContent: 'center',
         alignItems: 'center',
-        gap: 8,
     },
-    butonYazisi: {color: '#ffffff', fontSize: 16, fontWeight: '600'},
+    butonIkon: {
+        marginRight: 8,
+    },
+    butonYazi: {
+        fontSize: 15,
+        fontWeight: '600',
+    },
+    kaydetButon: {
+        backgroundColor: '#1e40af',
+        elevation: 2,
+        shadowColor: '#1e40af',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+    },
+    kaydetButonYazi: {
+        color: '#ffffff',
+    },
+    cikarButon: {
+        backgroundColor: '#fef2f2',
+        borderWidth: 1,
+        borderColor: '#fecaca',
+    },
+    cikarButonYazi: {
+        color: '#dc2626',
+    },
+    webButon: {
+        backgroundColor: '#eff6ff',
+        borderWidth: 1,
+        borderColor: '#bfdbfe',
+    },
+    webButonYazi: {
+        color: '#1d4ed8',
+        fontSize: 15,
+        fontWeight: '600',
+    },
 });
