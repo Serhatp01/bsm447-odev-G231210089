@@ -11,14 +11,21 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+        "backgroundColor": "#eff6ff",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "package": "com.serhatp01.AlmanyaUniversiteRehberi"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3850009a-0f49-481f-b3fe-cec5ec691e42"
+      }
     }
   }
 }
