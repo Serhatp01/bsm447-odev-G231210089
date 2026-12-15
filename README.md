@@ -22,7 +22,7 @@
 
 | Üniversiteler Listesi | Üniversite Detayı | Tercih Listem |
 | :---: | :---: | :---: |
-| ![Liste](ekran_goruntuleri/1_liste.png) | ![Detay](ekran_goruntuleri/2_detay.png) | ![Tercih Listem](ekran_goruntuleri/3_tercih-listem.png) |
+| ![Liste](ekran_goruntuleri/1_liste.jpeg) | ![Detay](ekran_goruntuleri/2_detay.jpeg) | ![Tercih Listem](ekran_goruntuleri/3_tercih-listem.jpeg) |
 
 ## Kurulum ve Çalıştırma
 
